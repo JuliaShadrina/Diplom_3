@@ -7,11 +7,12 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import ru.yandex.praktikum.stellarburgers.pageobjects.AccountPage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.HomePage;
-import io.github.bonigarcia.wdm.WebDriverManager;
+import ru.yandex.praktikum.stellarburgers.base.BaseURL;
+import ru.yandex.praktikum.stellarburgers.pageobjectsteps.AccountPage;
+import ru.yandex.praktikum.stellarburgers.pageobjectsteps.HomePage;
+import ru.yandex.praktikum.stellarburgers.utils.WebDriverFactory;
+
+import java.time.Duration;
 
 public class RedirectSectionTests {
 
@@ -19,19 +20,19 @@ public class RedirectSectionTests {
     private HomePage homePage;
     private AccountPage accountPage;
 
-    private final String baseUrl = "https://stellarburgers.nomoreparties.site/";
+    private final BaseURL baseURL = new BaseURL();
 
     @Before
     public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver(options);
+        // запускаем браузер через фабрику (можно выбрать chrome / yandex)
+        driver = WebDriverFactory.getDriver("chrome");
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
 
-        driver.get(baseUrl);
-
+        // инициализация Page Object’ов
         homePage = new HomePage(driver);
         accountPage = new AccountPage(driver);
+
+        driver.get(baseURL.getUrl());
     }
 
     @Test
@@ -58,31 +59,44 @@ public class RedirectSectionTests {
     }
 
     @Test
-    @DisplayName("Переход к разделу «Булки»")
-    @Description("При клике на раздел «Булки» отображаются доступные булочки")
-    public void goToBunsTest() {
-        homePage.bunsClick();
-        Assert.assertTrue("Элемент Булки не отображается", homePage.isBunsElementDisplayed());
+    @DisplayName("Переход к разделу «Соусы»")
+    @Description("При клике на раздел «Соусы» отображаются доступные соусы и раздел становится активным")
+    public void goToSauceTest() {
+        homePage.sauceClick();
+
+        // Проверяем, что раздел Соусы стал активным
+        Assert.assertTrue("Раздел Соусы не активен после клика", homePage.isSauceSectionActive());
+
+        // Видимость элементов
+        Assert.assertTrue("Элементы соусов не отображаются", homePage.isSauceElementDisplayed());
     }
 
     @Test
-    @DisplayName("Переход к разделу «Соусы»")
-    @Description("При клике на раздел «Соусы» отображаются доступные соусы")
-    public void goToSauceTest() {
+    @DisplayName("Переход к разделу «Булки»")
+    @Description("При клике на раздел «Булки» отображаются доступные булочки и раздел становится активным")
+    public void goToBunsTest() {
+        // Переходим сначала на другой раздел, чтобы затем вернуться к булкам
         homePage.sauceClick();
-        Assert.assertTrue("Элемент Соусы не отображается", homePage.isSauceElementDisplayed());
+        Assert.assertTrue("Раздел Соусы не активен", homePage.isSauceSectionActive());
+
+        // Возвращаемся к булкам
+        homePage.bunsClick();
+        Assert.assertTrue("Раздел Булки не активен после клика", homePage.isBunsSectionActive());
     }
 
     @Test
     @DisplayName("Переход к разделу «Начинки»")
-    @Description("При клике на раздел «Начинки» отображаются доступные начинки")
+    @Description("При клике на раздел «Начинки» отображаются доступные начинки и раздел становится активным")
     public void goToFillingTest() {
         homePage.fillingClick();
-        Assert.assertTrue("Элемент Начинки не отображается", homePage.isFillingElementDisplayed());
+
+        Assert.assertTrue("Раздел Начинки не активен после клика", homePage.isFillingSectionActive());
+        Assert.assertTrue("Элементы начинок не отображаются", homePage.isFillingElementDisplayed());
     }
 
     @After
     public void tearDown() {
+
         if (driver != null) driver.quit();
     }
 }

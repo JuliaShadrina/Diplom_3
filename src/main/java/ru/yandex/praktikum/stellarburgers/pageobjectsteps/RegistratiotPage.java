@@ -1,4 +1,4 @@
-package ru.yandex.praktikum.stellarburgers.pageobjects;
+package ru.yandex.praktikum.stellarburgers.pageobjectsteps;
 
 import com.github.javafaker.Faker;
 import io.qameta.allure.Step;
@@ -8,10 +8,9 @@ import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
-import java.lang.ref.SoftReference;
 import java.time.Duration;
 
-import static ru.yandex.praktikum.stellarburgers.pageobjects.AccountPage.PA_EMAIL;
+import static ru.yandex.praktikum.stellarburgers.pageobjectsteps.AccountPage.PA_EMAIL;
 
 public class RegistratiotPage {
     private final WebDriver driver;

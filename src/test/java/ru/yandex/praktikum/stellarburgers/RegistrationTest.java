@@ -7,12 +7,13 @@ import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.openqa.selenium.WebDriver;
-import io.github.bonigarcia.wdm.WebDriverManager;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import ru.yandex.praktikum.stellarburgers.pageobjects.AccountPage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.HomePage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.RegistratiotPage;
+import ru.yandex.praktikum.stellarburgers.pageobjectsteps.*;
+import ru.yandex.praktikum.stellarburgers.utils.WebDriverFactory;
+import ru.yandex.praktikum.stellarburgers.base.BaseURL;
+
+import java.time.Duration;
+
+import static org.hamcrest.Matchers.equalTo;
 
 public class RegistrationTest {
 
@@ -21,18 +22,20 @@ public class RegistrationTest {
     private AccountPage accountPage;
     private RegistratiotPage registrationPage;
 
+    private final BaseURL baseURL = new BaseURL();
+
     @Before
     public void setUp() {
-        WebDriverManager.chromedriver().setup();
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
-        driver = new ChromeDriver(options);
+        // запускаем браузер через фабрику (можно выбрать chrome / yandex)
+        driver = WebDriverFactory.getDriver("chrome");
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
 
+        // инициализация Page Object’ов
         homePage = new HomePage(driver);
         accountPage = new AccountPage(driver);
         registrationPage = new RegistratiotPage(driver);
 
-        driver.get("https://stellarburgers.nomoreparties.site/");
+        driver.get(baseURL.getUrl());
     }
 
     @Test

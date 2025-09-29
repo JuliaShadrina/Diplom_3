@@ -1,4 +1,4 @@
-package ru.yandex.praktikum.stellarburgers.pageobjects;
+package ru.yandex.praktikum.stellarburgers.pageobjectsteps;
 
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;

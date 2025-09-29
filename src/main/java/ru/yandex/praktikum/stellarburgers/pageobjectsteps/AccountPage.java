@@ -1,4 +1,4 @@
-package ru.yandex.praktikum.stellarburgers.pageobjects;
+package ru.yandex.praktikum.stellarburgers.pageobjectsteps;
 
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
@@ -17,11 +17,11 @@ public class AccountPage {
     }
 
     protected static final By PA_EMAIL = By.xpath(".//input[@name='name']");
-    private static final By PA_PASSWORD = By.xpath(".//input[@type='password']");
+    private static final By PA_PASSWORD = By.xpath(".//input[@name='Пароль']");
     private static final By LOGIN_BUTTON = By.xpath(".//button[text()='Войти']");
-    private static final By REGISTER_BUTTON = By.xpath(".//div/p[1]/a");
+    private static final By REGISTER_BUTTON = By.xpath(".//a[text()='Зарегистрироваться']");
     private static final By RESET_PASSWORD_BUTTON = By.xpath(".//a[text()='Восстановить пароль']");
-    private static final By LOG_OUT_BUTTON = By.xpath(".//button[@type='button']");
+    private static final By LOG_OUT_BUTTON = By.xpath(".//button[text()='Выход']");
 
     @Step("Переход на страницу регистрации")
     public void registerButtonClick() {
@@ -33,7 +33,7 @@ public class AccountPage {
     @Step("Вводим почту в поле Email")
     public void inputEmail(String email) {
         driver.findElement(PA_EMAIL).click();
-        new WebDriverWait(driver,Duration.ofSeconds(10))
+        new WebDriverWait(driver,Duration.ofSeconds(2))
                 .until(ExpectedConditions.visibilityOfElementLocated(PA_EMAIL));
         driver.findElement(PA_EMAIL).sendKeys(email);
     }
@@ -41,7 +41,7 @@ public class AccountPage {
     @Step("Вводим пароль в поле Пароль")
     public void inputPassword(String password) {
         driver.findElement(PA_PASSWORD).click();
-        new WebDriverWait(driver,Duration.ofSeconds(10))
+        new WebDriverWait(driver,Duration.ofSeconds(2))
                 .until(ExpectedConditions.visibilityOfElementLocated(PA_PASSWORD));
         driver.findElement(PA_PASSWORD).sendKeys(password);
     }
@@ -64,15 +64,16 @@ public class AccountPage {
 
     @Step("Кликаем на кнопку Выйти")
     public void logOutButtonClick() {
-        new WebDriverWait(driver,Duration.ofSeconds(10))
+        new WebDriverWait(driver,Duration.ofSeconds(5))
                 .until(ExpectedConditions.visibilityOfElementLocated(LOG_OUT_BUTTON));
-        driver.findElement(LOG_OUT_BUTTON);
+        driver.findElement(LOG_OUT_BUTTON).click();
     }
 
     @Step("Ожидание появления Личного кабинета")
     public boolean isPageDisplayed() {
-        WebElement emailField = new WebDriverWait(driver,Duration.ofSeconds(10))
+        WebElement emailField = new WebDriverWait(driver,Duration.ofSeconds(5))
                 .until(ExpectedConditions.visibilityOfElementLocated(PA_EMAIL));
         return emailField.isDisplayed();
     }
+
 }

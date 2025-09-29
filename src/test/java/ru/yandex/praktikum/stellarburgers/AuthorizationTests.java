@@ -1,21 +1,19 @@
 package ru.yandex.praktikum.stellarburgers;
 
-import com.github.javafaker.Faker;
 import io.qameta.allure.Description;
 import io.qameta.allure.junit4.DisplayName;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import io.restassured.response.Response;
+import org.junit.*;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import ru.yandex.praktikum.stellarburgers.pageobjects.AccountPage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.HomePage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.PassPage;
-import ru.yandex.praktikum.stellarburgers.pageobjects.RegistratiotPage;
-import io.github.bonigarcia.wdm.WebDriverManager;
+import ru.yandex.praktikum.stellarburgers.base.BaseURL;
+import ru.yandex.praktikum.stellarburgers.models.User;
+import ru.yandex.praktikum.stellarburgers.pageobjectsteps.*;
+import ru.yandex.praktikum.stellarburgers.utils.UserFactory;
+import ru.yandex.praktikum.stellarburgers.utils.WebDriverFactory;
+
 import java.time.Duration;
+
+import static org.hamcrest.Matchers.equalTo;
 
 public class AuthorizationTests {
 
@@ -23,58 +21,53 @@ public class AuthorizationTests {
     private HomePage homePage;
     private AccountPage accountPage;
     private RegistratiotPage registrationPage;
-    private PassPage resetPage;
+    private PassPage passPage;
 
-    private final Faker faker = new Faker();
-    private final String baseUrl = "https://stellarburgers.nomoreparties.site/";
+    private final BaseURL baseURL = new BaseURL();
+    private final UserStep userStep = new UserStep();
+
+    private User testUser;        // тестовый пользователь
+    private String accessToken;   // токен для удаления пользователя
 
     @Before
     public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
-        WebDriverManager.chromedriver().setup();
-        driver = new ChromeDriver(options);
+        // настройка API базового URL
+        baseURL.setUp();
 
+        // генерируем тестовые данные
+        testUser = new User(
+                UserFactory.userEmailGenerator(),
+                UserFactory.userNameGenerator(),
+                UserFactory.userPasswordGenerator()
+        );
+
+        // создаем пользователя через API
+        Response response = UserStep.creatingUser(testUser);
+        response.then().statusCode(200)
+                .and().body("success", equalTo(true));
+
+        // извлекаем accessToken для дальнейшего удаления
+        accessToken = response.then().extract().path("accessToken");
+
+        // запускаем браузер через фабрику (можно выбрать chrome / yandex)
+        driver = WebDriverFactory.getDriver("chrome");
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
+
+        // инициализация Page Object’ов
         homePage = new HomePage(driver);
         accountPage = new AccountPage(driver);
         registrationPage = new RegistratiotPage(driver);
-        resetPage = new PassPage(driver);
+        passPage = new PassPage(driver);
 
-        driver.get(baseUrl);
-    }
-
-    private String[] createAndRegisterUser() {
-        String email = faker.internet().emailAddress();
-        String password = faker.internet().password(6, 8);
-        String name = faker.name().firstName();
-
-        // Переходим в форму регистрации
-        homePage.personalAccountClick();
-        accountPage.registerButtonClick();
-
-        // Заполняем форму регистрации
-        registrationPage.fillRegForm(email, name, password);
-
-        // Ждем, что личный кабинет появится
-        accountPage.isPageDisplayed();
-
-        // Выходим, чтобы тест логина начинался с чистого состояния
-        accountPage.logOutButtonClick();
-
-        return new String[]{email, password};
+        driver.get(baseURL.getUrl());
     }
 
     @Test
     @DisplayName("Вход по кнопке «Войти в аккаунт» на главной странице")
     @Description("При клике происходит редирект в ЛК, в котором можно ввести данные аккаунта")
     public void mainPageLogInTest() {
-        String[] creds = createAndRegisterUser();
-        String email = creds[0];
-        String password = creds[1];
-
-        driver.get(baseUrl);
         homePage.logInButtonClick();
-        accountPage.loginFlow(email, password);
+        accountPage.loginFlow(testUser.getEmail(), testUser.getPassword());
 
         Assert.assertTrue("Личный кабинет не отображается после логина", accountPage.isPageDisplayed());
     }
@@ -83,13 +76,8 @@ public class AuthorizationTests {
     @DisplayName("Вход через кнопку «Личный кабинет»")
     @Description("При клике происходит редирект в ЛК, в котором можно ввести данные аккаунта")
     public void personalAccountLogInTest() {
-        String[] creds = createAndRegisterUser();
-        String email = creds[0];
-        String password = creds[1];
-
-        driver.get(baseUrl);
         homePage.personalAccountClick();
-        accountPage.loginFlow(email, password);
+        accountPage.loginFlow(testUser.getEmail(), testUser.getPassword());
 
         Assert.assertTrue("Личный кабинет не отображается после логина", accountPage.isPageDisplayed());
     }
@@ -98,15 +86,10 @@ public class AuthorizationTests {
     @DisplayName("Вход через кнопку в форме регистрации")
     @Description("При клике происходит редирект в ЛК, в котором можно ввести данные аккаунта")
     public void registrationFormLogInTest() {
-        String[] creds = createAndRegisterUser();
-        String email = creds[0];
-        String password = creds[1];
-
-        driver.get(baseUrl);
         homePage.personalAccountClick();
         accountPage.registerButtonClick();
-        registrationPage.toLogInButtonClick(); // переходим на форму логина
-        accountPage.loginFlow(email, password);
+        registrationPage.toLogInButtonClick();
+        accountPage.loginFlow(testUser.getEmail(), testUser.getPassword());
 
         Assert.assertTrue("Личный кабинет не отображается после логина", accountPage.isPageDisplayed());
     }
@@ -115,21 +98,23 @@ public class AuthorizationTests {
     @DisplayName("Вход через кнопку в форме восстановления пароля")
     @Description("При клике происходит редирект в ЛК, в котором можно ввести данные аккаунта")
     public void resetPasswordLogInTest() {
-        String[] creds = createAndRegisterUser();
-        String email = creds[0];
-        String password = creds[1];
-
-        driver.get(baseUrl);
         homePage.personalAccountClick();
-        homePage.logInButtonClick();
-        resetPage.loginButtonClick(); // переходим на форму логина с восстановления
-        accountPage.loginFlow(email, password);
+        accountPage.resetPasswordButtonClick();
+        passPage.loginButtonClick();
+        accountPage.loginFlow(testUser.getEmail(), testUser.getPassword());
 
         Assert.assertTrue("Личный кабинет не отображается после логина", accountPage.isPageDisplayed());
     }
 
     @After
     public void tearDown() {
-        if (driver != null) driver.quit();
+        // Удаляем тестового пользователя через API
+        if (accessToken != null) {
+            userStep.deleteUser(accessToken).then().statusCode(202);
+        }
+
+        if (driver != null) {
+            driver.quit();
+        }
     }
 }

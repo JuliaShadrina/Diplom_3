@@ -1,4 +1,4 @@
-package ru.yandex.praktikum.stellarburgers.pageobjects;
+package ru.yandex.praktikum.stellarburgers.pageobjectsteps;
 
 import io.qameta.allure.Step;
 import org.openqa.selenium.By;
@@ -28,6 +28,11 @@ public class HomePage {
     private static final By SAUCE_ELEMENT = By.xpath(".//img[@alt='Соус Spicy-X']");
     private static final By FILLING = By.xpath(".//span[text()='Начинки']");
     private static final By FILLING_ELEMENT = By.xpath(".//img[@alt='Мясо бессмертных моллюсков Protostomia']");
+
+    // Локаторы для активных состояний
+    private static final By ACTIVE_BUNS_SECTION = By.xpath(".//div[contains(@class, 'tab_tab_type_current__2BEPc')]//span[text()='Булки']");
+    private static final By ACTIVE_SAUCE_SECTION = By.xpath(".//div[contains(@class, 'tab_tab_type_current__2BEPc')]//span[text()='Соусы']");
+    private static final By ACTIVE_FILLING_SECTION = By.xpath(".//div[contains(@class, 'tab_tab_type_current__2BEPc')]//span[text()='Начинки']");
 
     @Step("Кликаем на кнопку Личный кабинет")
     public void personalAccountClick() {
@@ -66,8 +71,7 @@ public class HomePage {
 
     @Step("Кликаем на раздел Булочки")
     public void bunsClick(){
-        WebElement buns = new WebDriverWait(driver, Duration.ofSeconds(5))
-                .until(ExpectedConditions.elementToBeClickable(BUNS));
+        driver.findElement(BUNS).click();
     }
 
     @Step("Кликаем на раздел Соусы")
@@ -82,7 +86,7 @@ public class HomePage {
 
     @Step("Ожидание появления элемента из раздела Булочки")
     public boolean isBunsElementDisplayed() {
-//        bunsClick();
+        bunsClick();
         WebElement element = new WebDriverWait(driver,Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(BUNS_ELEMENT));
         return element.isDisplayed();
@@ -102,5 +106,27 @@ public class HomePage {
         WebElement element = new WebDriverWait(driver,Duration.ofSeconds(10))
                 .until(ExpectedConditions.visibilityOfElementLocated(FILLING_ELEMENT));
         return element.isDisplayed();
+    }
+
+    // методы для проверки активного состояния разделов
+    @Step("Проверяем, что раздел 'Булки' активен")
+    public boolean isBunsSectionActive() {
+        WebElement bunsSection = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.visibilityOfElementLocated(ACTIVE_BUNS_SECTION));
+        return bunsSection.isDisplayed();
+    }
+
+    @Step("Проверяем, что раздел 'Соусы' активен")
+    public boolean isSauceSectionActive() {
+        WebElement sauceSection = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.visibilityOfElementLocated(ACTIVE_SAUCE_SECTION));
+        return sauceSection.isDisplayed();
+    }
+
+    @Step("Проверяем, что раздел 'Начинки' активен")
+    public boolean isFillingSectionActive() {
+        WebElement fillingSection = new WebDriverWait(driver, Duration.ofSeconds(5))
+                .until(ExpectedConditions.visibilityOfElementLocated(ACTIVE_FILLING_SECTION));
+        return fillingSection.isDisplayed();
     }
 }
