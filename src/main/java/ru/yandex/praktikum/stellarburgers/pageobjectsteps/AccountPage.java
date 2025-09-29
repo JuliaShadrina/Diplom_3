@@ -62,13 +62,6 @@ public class AccountPage {
         driver.findElement(RESET_PASSWORD_BUTTON).click();
     }
 
-    @Step("Кликаем на кнопку Выйти")
-    public void logOutButtonClick() {
-        new WebDriverWait(driver,Duration.ofSeconds(5))
-                .until(ExpectedConditions.visibilityOfElementLocated(LOG_OUT_BUTTON));
-        driver.findElement(LOG_OUT_BUTTON).click();
-    }
-
     @Step("Ожидание появления Личного кабинета")
     public boolean isPageDisplayed() {
         WebElement emailField = new WebDriverWait(driver,Duration.ofSeconds(5))
